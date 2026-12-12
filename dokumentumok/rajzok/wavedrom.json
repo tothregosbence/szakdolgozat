@@ -1,0 +1,11 @@
+{signal: [
+  {name: 'clk', wave: 'P........'},
+  {name: 'write_strobe_cpu1/read_strobe_cpu1', wave: '01.'},
+  {name: 'write_strobe_cpu2/read_strobe_cpu2', wave: '01.'},
+  {name: 'ready_2_cpu_cpu1', wave: 'x1..'},
+  {name: 'ready_2_cpu_cpu2', wave: 'x1..'},
+  {name: 'write_strobe_slave_bus/read_strobe_salve_bus', wave: '0.1'},
+  {name: 'ready_2_cpu_slave_bus', wave: 'xx0.'},
+  {name: 'address_slave_bus', wave: 'xx3..', data:["address_cpu1","address_cpu2"]}
+  
+]}

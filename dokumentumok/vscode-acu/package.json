@@ -1,0 +1,36 @@
+{
+  "name": "acu-asm",
+  "displayName": "ACU Assembly",
+  "description": "Syntax highlighting for ACU assembly source files (.acu)",
+  "version": "0.1.1",
+  "publisher": "local",
+  "license": "UNLICENSED",
+  "engines": {
+    "vscode": "^1.60.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "acu",
+        "aliases": [
+          "ACU Assembly",
+          "acu"
+        ],
+        "extensions": [
+          ".acu"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "acu",
+        "scopeName": "source.acu",
+        "path": "./syntaxes/acu.tmLanguage.json"
+      }
+    ]
+  }
+}

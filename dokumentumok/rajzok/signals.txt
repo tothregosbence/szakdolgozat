@@ -1,0 +1,88 @@
+------------------------------------------------------------------------------------------
+arb waveform
+
+{signal: [
+  
+  {name: 'write_strobe_cpu1/read_strobe_cpu1'				, wave: '01.0.|........|...',},
+  {name: 'write_strobe_cpu2/read_strobe_cpu2'				, wave: '01...|.....0..|...', },
+  {name: 'ready_2_cpu_cpu1'									, wave: 'x10..|...1....|...', node:''},
+  {name: 'ready_2_cpu_cpu2'									, wave: 'x1...|....0...|..1', node:''},
+  {name: 'write_strobe_slave_bus/read_strobe_salve_bus'		, wave: '0.1.0|.....1.0|...', node:''},
+  {name: 'ready_2_cpu_slave_bus'							, wave: 'xx10.|..1...0.|.1.', node:''},
+  {name: 'address_slave_bus'								, wave: 'xx3........4.....x', data:["address_cpu1","address_cpu2"]}
+  
+]}
+------------------------------------------------------------------------------------------
+valid acm waveform
+
+{signal: [
+  
+  {name: 'write_strobe_cpu/read_strobe_cpu'				, wave: '01.0.|....',},
+  {name: 'ready_2_cpu'									, wave: 'x10..|..1.',},
+  {name: 'address_from_cpu'								, wave: 'x3.......x',data:["addr"]},
+  
+  {name: 'write_strobe_bus1/read_strobe_bus1'			, wave: '0.1.0|....',},
+  {name: 'ready_2_cpu_bus1'								, wave: 'xx10.|.1..',},
+  {name: 'address_from_cpu'								, wave: 'xx3.....xx',data:["addr"]},
+]}
+------------------------------------------------------------------------------------------
+invalid acm waveform
+
+{signal: [
+  
+  {name: 'write_strobe_cpu'				, wave: '01.0...',},
+  {name: 'ready_2_cpu'									, wave: 'x10.1..',},
+  {name: 'address_from_cpu'								, wave: 'x3....x',data:["addr"]},
+  
+  {name: 'write_strobe_bus1/read_strobe_bus1'			, wave: '0......',},
+  {name: 'ready_2_cpu_bus1'								, wave: 'xx.....',},
+  {name: 'address_from_cpu'								, wave: 'xx...xx',data:["addr"]},
+]}
+  
+
+  
+
+
+------------------------------------------------------------------------------------------
+arb waveform (14 pt, rövidített jelnevek, keskeny)
+
+{config: {skin: 'narrow'},
+signal: [
+  
+  {name: 'w/r_strobe_cpu1'				, wave: '01.0.|........|...',},
+  {name: 'w/r_strobe_cpu2'				, wave: '01...|.....0..|...', },
+  {name: 'ready_2_cpu_cpu1'				, wave: 'x10..|...1....|...', node:''},
+  {name: 'ready_2_cpu_cpu2'				, wave: 'x1...|....0...|..1', node:''},
+  {name: 'w/r_strobe_slave_bus'			, wave: '0.1.0|.....1.0|...', node:''},
+  {name: 'ready_2_cpu_slave_bus'			, wave: 'xx10.|..1...0.|.1.', node:''},
+  {name: 'address_slave_bus'			, wave: 'xx3........4.....x', data:["addr_cpu1","addr_cpu2"]}
+  
+]}
+------------------------------------------------------------------------------------------
+valid acm waveform (14 pt, rövidített jelnevek, keskeny)
+
+{config: {skin: 'narrow'},
+signal: [
+  
+  {name: 'w/r_strobe_cpu'				, wave: '01.0.|....',},
+  {name: 'ready_2_cpu'					, wave: 'x10..|..1.',},
+  {name: 'address_from_cpu'				, wave: 'x3.......x',data:["addr"]},
+  
+  {name: 'w/r_strobe_bus1'				, wave: '0.1.0|....',},
+  {name: 'ready_2_cpu_bus1'				, wave: 'xx10.|.1..',},
+  {name: 'address_bus1'					, wave: 'xx3.....xx',data:["addr"]},
+]}
+------------------------------------------------------------------------------------------
+invalid acm waveform (14 pt, rövidített jelnevek, keskeny)
+
+{config: {skin: 'narrow'},
+signal: [
+  
+  {name: 'write_strobe_cpu'				, wave: '01.0...',},
+  {name: 'ready_2_cpu'					, wave: 'x10.1..',},
+  {name: 'address_from_cpu'				, wave: 'x3....x',data:["addr"]},
+  
+  {name: 'w/r_strobe_bus1'				, wave: '0......',},
+  {name: 'ready_2_cpu_bus1'				, wave: 'xx.....',},
+  {name: 'address_bus1'					, wave: 'xx...xx',data:["addr"]},
+]}

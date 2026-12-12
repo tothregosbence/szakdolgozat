@@ -1,0 +1,142 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "ACU Assembly",
+  "scopeName": "source.acu",
+  "fileTypes": ["acu"],
+  "patterns": [
+    { "include": "#comment" },
+    { "include": "#alias" },
+    { "include": "#address" },
+    { "include": "#label-definition" },
+    { "include": "#branch" },
+    { "include": "#instruction" },
+    { "include": "#operands" }
+  ],
+  "repository": {
+    "comment": {
+      "patterns": [
+        {
+          "comment": "acu_assembler.py (line 41) deletes the character in front of ';', so a comment must have a space before it. Otherwise the ';' is marked as an error.",
+          "match": "(?<=\\S)(;)(.*)$",
+          "name": "comment.line.semicolon.acu",
+          "captures": {
+            "1": { "name": "invalid.illegal.no-space-before-comment.acu" }
+          }
+        },
+        {
+          "match": "(;)(.*)$",
+          "name": "comment.line.semicolon.acu",
+          "captures": {
+            "1": { "name": "punctuation.definition.comment.acu" }
+          }
+        }
+      ]
+    },
+
+    "alias": {
+      "comment": "alias NAME VALUE",
+      "match": "^\\s*(alias)\\s+(\\w+)\\s+([^\\s;]+)",
+      "captures": {
+        "1": { "name": "keyword.control.directive.alias.acu" },
+        "2": { "name": "variable.other.constant.alias.acu" },
+        "3": { "patterns": [ { "include": "#register" }, { "include": "#number" } ] }
+      }
+    },
+
+    "address": {
+      "comment": "Explicit placement such as @0x0040: (must start the line)",
+      "match": "^\\s*@\\w*:",
+      "name": "keyword.control.directive.address.acu"
+    },
+
+    "label-definition": {
+      "match": "(?<!@)\\b([A-Za-z_]\\w*)(:)",
+      "captures": {
+        "1": { "name": "entity.name.type.label.acu" },
+        "2": { "name": "punctuation.separator.label.acu" }
+      }
+    },
+
+    "branch": {
+      "comment": "Jumps, branches and calls. The last plain-word operand is the target label.",
+      "begin": "(?:^|(?<=:))\\s*(?:(bnz|bnn|jmp|call)|(bz|bn|beqi|beq|bnei|bne|calleqi|calleq|callnei|callne))\\b",
+      "beginCaptures": {
+        "1": { "name": "keyword.control.flow.acu" },
+        "2": { "name": "support.function.pseudo.flow.acu" }
+      },
+      "end": "(?=;)|$",
+      "patterns": [
+        {
+          "match": "\\b[A-Za-z_]\\w*\\b(?=\\s*(?:;|$))",
+          "name": "entity.name.type.label.acu"
+        },
+        { "include": "#operands" }
+      ]
+    },
+
+    "instruction": {
+      "patterns": [
+        {
+          "comment": "Hardware instructions (one machine word each). Not a plain keyword scope: the Dark 2026 theme paints plain keywords red, which looks like an error.",
+          "match": "(?:^|(?<=:))\\s*(i2rfl|load|store|add|sub|and|or|xor|shl|shr)\\b",
+          "captures": { "1": { "name": "constant.language.instruction.acu" } }
+        },
+        {
+          "match": "(?:^|(?<=:))\\s*(ret|ei)\\b",
+          "captures": { "1": { "name": "keyword.control.flow.acu" } }
+        },
+        {
+          "comment": "Pseudo-instructions: the assembler expands them and they may overwrite $15 / $14",
+          "match": "(?:^|(?<=:))\\s*(inc|dec|i2rfh|i2rf|nop|addi|subi|andi|ori|xori|shli|shri|shrai|shra|not|cpy|lddi|ldd|stdi|std|push|pop|delayr|delay)\\b",
+          "captures": { "1": { "name": "support.function.pseudo.acu" } }
+        },
+        {
+          "comment": "Any other word in mnemonic position is not an instruction the assembler knows",
+          "match": "(?:^|(?<=:))\\s*([A-Za-z_]\\w*)\\b(?!:)",
+          "captures": { "1": { "name": "invalid.illegal.unknown-mnemonic.acu" } }
+        }
+      ]
+    },
+
+    "operands": {
+      "patterns": [
+        { "include": "#register" },
+        { "include": "#number" },
+        {
+          "comment": "Alias names (and labels used as values)",
+          "match": "\\b[A-Za-z_]\\w*\\b",
+          "name": "variable.other.constant.acu"
+        },
+        { "match": ",", "name": "punctuation.separator.operand.acu" }
+      ]
+    },
+
+    "register": {
+      "patterns": [
+        {
+          "comment": "$14 and $15 are the assembler's scratch registers (pseudo-instructions overwrite them). Escape-character scope so that every theme gives them a different colour.",
+          "match": "\\$(?:14|15)\\b",
+          "name": "constant.character.escape.register.scratch.acu"
+        },
+        {
+          "match": "\\$(?:1[0-3]|[0-9])\\b",
+          "name": "variable.other.register.acu"
+        },
+        {
+          "match": "\\$\\w*",
+          "name": "invalid.illegal.register.acu"
+        }
+      ]
+    },
+
+    "number": {
+      "patterns": [
+        { "match": "\\b0[xX][0-9A-Fa-f]+\\b", "name": "constant.numeric.hex.acu" },
+        { "match": "\\b0[bB][01]+\\b", "name": "constant.numeric.binary.acu" },
+        { "match": "\\b0[oO][0-7]+\\b", "name": "constant.numeric.octal.acu" },
+        { "match": "\\b(?:0+|[1-9][0-9]*)\\b", "name": "constant.numeric.decimal.acu" },
+        { "match": "\\b[0-9]\\w*", "name": "invalid.illegal.number.acu" }
+      ]
+    }
+  }
+}

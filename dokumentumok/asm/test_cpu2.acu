@@ -1,0 +1,109 @@
+;11 memory address register
+;12 memory data register
+; 5 intr_served
+
+alias mar $11
+alias mdr $12
+
+;mmio fixed point addr alias
+
+alias addr_op1_h 0x30
+alias addr_op1_l 0x00
+alias addr_op2_h 0x30
+alias addr_op2_l 0x01
+alias addr_op_s_h 0x30
+alias addr_op_s_l 0x02
+alias addr_res_h 0x30
+alias addr_res_l 0x03
+
+; uart adresses 4000 4001 4002
+
+alias sp $13 
+alias id 0x02 ;cpu id is a mask vector
+alias param1 $6
+alias perif1 0x00   ;ram block 1
+alias perif2 0x01   ;ram block 2
+alias perif3 0x02   ;ram block 3
+alias perif4 0x03   ;fixau 4
+alias perif5 0x04
+
+alias buffer_p $1
+alias buffer_s $0
+
+;mmio bram is from 0x1000 to 0x10ff
+;first section 0x1000 to 0x1063 cpu1_ram space 
+;second section 0x1064, 0x10CA cpu2_ram space
+;third section 0x10CB, 0x10FF for both cpu
+;10FE fist cpu ready and 10FF second cpu ready flag
+;
+;
+;make subrutin to alloc perif
+;make subrutin to free perif
+;
+@0x0000: L_INIT: i2rf sp, 0x10, 0x64
+    i2rfl mar, 0x08
+    i2rfl mdr, 0x010
+    std mdr, mar
+    i2rfl mar, perif2
+    i2rfl param1, id
+    call L_ALLOC_P
+    jmp L_MAIN
+
+
+@0x0040: L_MAIN_ISR: push mdr, sp ;intr stack is 32 address
+    push mar, sp
+    i2rfl mar, 0x09
+    ldd mdr, mar
+    i2rfl mar, 0x0B
+    std mdr, mar
+    beqi mdr, 4, L_SERVE_UART
+    beqi mdr, 3, L_SERVE_FIXED_POINT
+L_INTR_END: pop mar, sp
+    pop mdr, sp
+    ret      
+
+L_MAIN: jmp L_MAIN
+
+
+;pass perif addr as mar and cpu id
+;cpu id is param1
+;set mdr
+;write mdr to mar
+;read alloc state
+;set ret value
+;ret
+
+;--------------------------------------------------------------------------
+L_ALLOC_P: i2rfl mdr, 0x01 ; set data to 0x0001
+    std mdr, mar ;write 0x0001 to mar
+    ldd mdr, mar ;read from mar to mdr
+    and mdr, param1, mdr ;and cpu id(mask vector) and mdr(return value)
+    bz L_ALLOC_P ;if and returns zero than alloc failed 
+    ret 
+;--------------------------------------------------------------------------
+L_FREE_P: i2rfl mdr, 0x00 
+    std mdr, mar
+    ret
+;--------------------------------------------------------------------------
+L_SERVE_UART: push $2, sp
+    push $3, sp
+    i2rf mar, 0x40, 0x01
+    i2rf $3, 0x40, 0x00
+    L_UART_LOOP: ldd mdr, mar
+    push mdr, buffer_p
+    inc buffer_s, buffer_s
+    ldd mdr, $3
+    i2rfl $2, 0x04
+    and $2, mdr, $2  
+    bz L_UART_LOOP
+    i2rfl mar, 0x04
+    call L_FREE_P 
+    pop $2, sp
+    pop $3, sp
+    jmp L_INTR_END 
+    
+;--------------------------------------------------------------------------
+L_SERVE_FIXED_POINT: i2rf mar, addr_op_s_h, addr_op_s_l
+    i2rfl mdr, 0x08
+    std mdr, mar
+    jmp L_INTR_END 

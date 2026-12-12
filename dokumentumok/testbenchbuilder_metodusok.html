@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<title>TestbenchBuilder metódusok</title>
+<style>
+  body { font-family: "Times New Roman", serif; font-size: 11pt; margin: 24px; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { border: 1px solid #000; padding: 4px 6px; vertical-align: top; font-size: 10pt; }
+  th { background: #d9d9d9; text-align: left; }
+  td.grp { background: #f2f2f2; font-weight: bold; }
+  td.c { text-align: center; }
+  code { font-family: Consolas, "Courier New", monospace; font-size: 9pt; }
+  p.note { font-size: 10pt; }
+</style>
+</head>
+<body>
+
+<table>
+  <tr>
+    <th style="width:16%">Metódus</th>
+    <th style="width:24%">Paraméterek (alapérték)</th>
+    <th style="width:52%">Leírás</th>
+    <th style="width:8%">Sequence</th>
+  </tr>
+
+  <tr><td class="grp" colspan="4">Létrehozás</td></tr>
+  <tr>
+    <td><code>TestbenchBuilder()</code></td>
+    <td><code>entity, arch_name=None, tb_entity_name=None, tb_arch_name="bhv", error_log=""</code></td>
+    <td>Létrehozza a buildert a <code>VhdlEntity</code> alapján. Alapértelmezetten a modul első talált architektúráját példányosítja, a testbench neve <code>tb_&lt;entity&gt;</code>, a hibanapló <code>&lt;tb név&gt;_errors.log</code> lesz (<code>None</code> értékkel kikapcsolható). Ha a modulnak van <code>clk</code> portja, automatikusan órajelet generál.</td>
+    <td class="c">–</td>
+  </tr>
+
+  <tr><td class="grp" colspan="4">Konfiguráció</td></tr>
+  <tr>
+    <td><code>set_generic()</code></td>
+    <td><code>name, value</code></td>
+    <td>Beállítja egy generikus paraméter értékét, amely a testbenchben konstansként jelenik meg, és a generic map-en keresztül jut a modulhoz. Nem létező név esetén hibát dob. A be nem állított generikusok az entity alapértékét, ennek hiányában a típus szerinti alapértéket kapják.</td>
+    <td class="c">–</td>
+  </tr>
+  <tr>
+    <td><code>set_signal()</code></td>
+    <td><code>name, value, comment=None</code></td>
+    <td>Értékadó utasítást (<code>name &lt;= value;</code>) fűz a szekvenciához, és első hívásnál a jel deklarált kezdőértékét is erre állítja. Ellenőrzi a port létezését; indexelt vagy szeletelt jel (pl. <code>sig(3)</code>) is megadható, ekkor a kezdőérték nem változik.</td>
+    <td class="c">✓</td>
+  </tr>
+  <tr>
+    <td><code>clock()</code></td>
+    <td><code>half_period=None, unit="ns", port=None</code></td>
+    <td>Az órajel-generátor beállítása: fél periódusidő (alapértelmezetten 10 ns, azaz 20 ns-os periódus), mértékegység és órajel port. Bekapcsolja az órajel-generálást.</td>
+    <td class="c">–</td>
+  </tr>
+  <tr>
+    <td><code>no_clock()</code></td>
+    <td>–</td>
+    <td>Kikapcsolja az órajel-generáló process létrehozását.</td>
+    <td class="c">–</td>
+  </tr>
+
+  <tr><td class="grp" colspan="4">Buszok és szekvenciák</td></tr>
+  <tr>
+    <td><code>mmio_bus()</code></td>
+    <td><code>name, clk, address, write_data, read_data, write_strobe, read_strobe, ready, write_proc="mmio_master_write_bfm", read_proc="mmio_master_read_bfm"</code></td>
+    <td>Név alatt MMIO buszt rendel a modul portjaihoz, amelyre a <code>write()</code> és <code>read()</code> hívások hivatkoznak. Minden megadott port létezését ellenőrzi. A <code>write_proc</code> és <code>read_proc</code> a BFM írási és olvasási eljárásának neve.</td>
+    <td class="c">–</td>
+  </tr>
+  <tr>
+    <td><code>sequence()</code></td>
+    <td><code>name</code></td>
+    <td>Új, független tesztszekvenciát hoz létre, amely a testbenchben külön process lesz (<code>L_SEQ_&lt;NÉV&gt;</code>), és <code>Sequence</code> objektumként tér vissza. A szekvenciák a szimulációban egyszerre futnak, így párhuzamos buszforgalom modellezhető. A névnek egyedinek kell lennie.</td>
+    <td class="c">–</td>
+  </tr>
+  <tr>
+    <td><code>mock_slave()</code></td>
+    <td><code>bus, default=None, responses=None</code></td>
+    <td>Slave oldali válaszoló process-t generál egy olyan buszhoz, amelyen a tesztelt modul a master. Alapállapotban a ready jel magas, strobe esetén egy órajelre alacsonyra vált. Íráskor a címet és az adatot a <code>&lt;bus&gt;_last_write_addr</code> és <code>&lt;bus&gt;_last_write_data</code> jelekbe menti, olvasáskor a <code>default</code> értéket vagy a <code>responses</code> szótárban a címhez rendelt értéket adja vissza.</td>
+    <td class="c">–</td>
+  </tr>
+
+  <tr><td class="grp" colspan="4">Tesztutasítások</td></tr>
+  <tr>
+    <td><code>comment()</code></td>
+    <td><code>text</code></td>
+    <td>VHDL megjegyzést (<code>-- text</code>) szúr be.</td>
+    <td class="c">✓</td>
+  </tr>
+  <tr>
+    <td><code>blank()</code></td>
+    <td>–</td>
+    <td>Üres sort szúr be a generált kódba.</td>
+    <td class="c">✓</td>
+  </tr>
+  <tr>
+    <td><code>raw()</code></td>
+    <td><code>vhdl_line</code></td>
+    <td>Tetszőleges VHDL utasítást szúr be változtatás nélkül.</td>
+    <td class="c">✓</td>
+  </tr>
+  <tr>
+    <td><code>wait_for()</code></td>
+    <td><code>amount, unit="ns"</code></td>
+    <td>Várakozó utasítást (<code>wait for amount unit;</code>) szúr be.</td>
+    <td class="c">✓</td>
+  </tr>
+  <tr>
+    <td><code>reset()</code></td>
+    <td><code>signal, active="'1'", inactive="'0'", pre_wait=40, hold=100, post_wait=100, unit="ns"</code></td>
+    <td>Reset impulzust generál: <code>pre_wait</code> ideig vár, aktív szintre állítja a jelet, <code>hold</code> ideig tartja, majd inaktív szintre állítja és <code>post_wait</code> ideig vár.</td>
+    <td class="c">✓</td>
+  </tr>
+  <tr>
+    <td><code>check()</code></td>
+    <td><code>signal, expected, note=None</code></td>
+    <td>Ellenőrzést szúr be: egyezés esetén „Check N PASSED”, eltérés esetén „Check #N FAILED” üzenetet ír ki error súlyossággal, és a hibát a hibanaplóba is beírja. Az N sorszám a teljes testbenchre egyedi.</td>
+    <td class="c">✓</td>
+  </tr>
+  <tr>
+    <td><code>write()</code></td>
+    <td><code>bus, address, data, checks=None, comment=None</code></td>
+    <td>MMIO írást végez a megadott buszon a BFM írási eljárásával, majd a <code>checks</code> szótár minden elemére egy <code>check()</code> utasítást generál.</td>
+    <td class="c">✓</td>
+  </tr>
+  <tr>
+    <td><code>read()</code></td>
+    <td><code>bus, address, into, checks=None, comment=None</code></td>
+    <td>MMIO olvasást végez a BFM olvasási eljárásával. Az adat az <code>into</code> nevű változóba kerül, amelyet a process-ben automatikusan deklarál (típusa a busz read_data portjáé, vagy <code>(név, típus)</code> párként adható meg). Ezután a <code>checks</code> elemeit ellenőrzi.</td>
+    <td class="c">✓</td>
+  </tr>
+
+  <tr><td class="grp" colspan="4">Generálás</td></tr>
+  <tr>
+    <td><code>generate()</code></td>
+    <td>–</td>
+    <td>Összeállítja és szövegként visszaadja a teljes testbench-et: könyvtárak, entity, generikus konstansok, jeldeklarációk, hibanapló, órajel process, a tesztelt modul példánya, mock slave-ek és a szekvenciák process-ei. A BFM csomagot csak akkor importálja, ha volt <code>write()</code> vagy <code>read()</code> hívás.</td>
+    <td class="c">–</td>
+  </tr>
+  <tr>
+    <td><code>write_file()</code></td>
+    <td><code>path</code></td>
+    <td>A <code>generate()</code> eredményét a megadott fájlba írja.</td>
+    <td class="c">–</td>
+  </tr>
+</table>
+
+<p class="note">A ✓-val jelölt metódusok a <code>sequence()</code> által visszaadott <code>Sequence</code> objektumon is elérhetők; a <code>TestbenchBuilder</code>-en hívva az alapértelmezett szekvenciába (<code>L_TEST_SEQ</code>) kerülnek. A metódusok (a <code>sequence()</code>, <code>generate()</code> és <code>write_file()</code> kivételével) önmagukat adják vissza, így a hívások láncolhatók.</p>
+
+</body>
+</html>
